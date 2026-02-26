@@ -2,6 +2,7 @@
 # SMART CREDIT AI - ENTERPRISE EDITION
 # ======================================================
 import plotly.graph_objects as go
+import shap
 import streamlit as st
 import joblib
 import numpy as np
@@ -9,6 +10,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import sqlite3
 import random
+import yfinance as yf
 
 from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay, roc_curve, auc
 
@@ -35,6 +37,29 @@ st.markdown("""
     border-radius: 10px;
     border: 1px solid #00FFCC;
 }
+
+.info-point {
+    opacity: 0;
+    transform: translateY(15px);
+    animation: slideFade 0.6s ease forwards;
+}
+
+.info-point:nth-child(1) { animation-delay: 0.1s; }
+.info-point:nth-child(2) { animation-delay: 0.2s; }
+.info-point:nth-child(3) { animation-delay: 0.3s; }
+.info-point:nth-child(4) { animation-delay: 0.4s; }
+.info-point:nth-child(5) { animation-delay: 0.5s; }
+.info-point:nth-child(6) { animation-delay: 0.6s; }
+.info-point:nth-child(7) { animation-delay: 0.7s; }
+.info-point:nth-child(8) { animation-delay: 0.8s; }
+
+@keyframes slideFade {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -175,6 +200,182 @@ page = st.sidebar.radio(
 )
 global_kpi_header()
 st.markdown("---")
+# ================= INFO SECTION ==================
+
+with st.expander("❗ Info", expanded=False):
+    st.markdown("""
+### 📊 Page Overview – SmartCredit AI
+
+* This page is the main Credit Risk Evaluation Dashboard.  
+* It allows financial institutions to analyze loan applicants.  
+* The system predicts default probability using trained ML models.  
+
+---
+
+### 🔝 KPI Summary (Top Section)
+
+* *Best Accuracy* – Highest accuracy achieved among trained models.  
+* *Best CV Score* – Cross-validation score measuring model stability.  
+* *Total Predictions* – Number of credit evaluations stored in database.  
+* *High Risk Rate* – Percentage of applicants classified as high risk.  
+
+These KPIs give executives a quick snapshot of model reliability and portfolio risk exposure.
+
+---
+
+### 🌍 Market Risk Intelligence (Macro Layer)
+
+This system integrates *real-world market indicators* to simulate enterprise-level credit risk strategy.
+
+#### 📈 S&P 500 – 1 Month Trend
+
+* Shows the performance of the U.S. stock market.
+* Reflects overall investor confidence.
+* Falling markets may signal economic stress.
+* Rising markets indicate economic stability and growth.
+* Helps understand broader economic direction affecting borrowers.
+
+#### 📊 VIX (Volatility Index) – The "Fear Index"
+
+* Measures expected market volatility.
+* Low VIX (<20) → Calm & stable market conditions.
+* Moderate VIX (20–30) → Increased uncertainty.
+* High VIX (>30) → Panic / systemic risk environment.
+* Higher volatility often correlates with higher loan default risk.
+
+---
+
+### 🏦 Why This Helps Credit Risk Decisions
+
+Traditional ML models evaluate *individual borrower risk*.
+
+But real financial institutions combine:
+
+* Micro Risk (Customer-level prediction)
+* Macro Risk (Economic environment conditions)
+
+When macro risk increases:
+
+* Default probability across portfolio rises.
+* Banks tighten lending standards.
+* Credit thresholds may be adjusted dynamically.
+* Risk appetite becomes more conservative.
+
+This is called *Dynamic Risk Adjustment*.
+
+---
+
+### 🔄 Real-World Application Context
+
+This system simulates:
+
+* Enterprise credit approval engine.
+* Risk-adjusted lending strategy.
+* Macro-aware underwriting decisions.
+* Portfolio-level risk management thinking.
+
+While market data is not second-by-second real-time,
+it updates regularly using financial data sources.
+
+For credit underwriting, daily or periodic macro signals
+are realistic and operationally sufficient.
+
+---
+
+### 🧠 How The Risk Engine Works
+
+* User inputs Income, Age, Loan Amount, and Credit Score.  
+* Features are scaled before model inference.  
+* Selected ML model calculates probability of default.  
+* Risk Threshold determines classification cutoff.  
+* Prediction is saved in the database for tracking.  
+* Market conditions provide macroeconomic context to decision-making.  
+
+---
+
+### 🎯 What This Simulates
+
+* Real-world fintech credit approval engine.  
+* Automated risk assessment workflow.  
+* Decision-support system for loan officers.  
+* Macro + Micro risk integration.  
+* Complete ML inference pipeline integrated with database tracking.  
+
+---
+
+### 🔄 Processing Flow
+
+User Inputs → Feature Scaling → ML Model → Probability → Decision → Store Result  
++  
+Market Conditions → Macro Risk Level → Strategic Risk Adjustment
+""")
+ # ================= MARKET RISK PANEL =================
+
+def market_risk_panel():
+
+    st.markdown("## 🌍 Market Risk Intelligence")
+
+    sp500 = yf.download("^GSPC", period="1mo")
+    vix = yf.download("^VIX", period="1mo")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        fig1, ax1 = plt.subplots()
+        ax1.plot(sp500.iloc[:, 3])  # Close column safely
+        ax1.set_title("S&P 500 - 1 Month")
+        st.pyplot(fig1)
+        plt.close(fig1)
+        # 🔹 ADD THIS LABEL
+        st.caption("📈 1-Month Trend: Shows overall stock market direction and economic confidence.")
+
+    with col2:
+        fig2, ax2 = plt.subplots()
+        ax2.plot(vix.iloc[:, 3])  # Close column safely
+        ax2.set_title("VIX (Volatility Index)")
+        st.pyplot(fig2)
+        plt.close(fig2)
+        # 🔹 ADD THIS LABEL
+        st.caption("⚡ Fear Index: Measures expected market volatility and systemic risk level.")
+
+    # GUARANTEED scalar extraction
+    latest_vix = float(vix.iloc[-1, 3])
+
+    if latest_vix < 20:
+        st.success("Macro Risk Level: LOW")
+        macro_level = "Low"
+    elif latest_vix < 30:
+        st.warning("Macro Risk Level: MODERATE")
+        macro_level = "Moderate"
+    else:
+        st.error("Macro Risk Level: HIGH")
+        macro_level = "High"
+
+    return latest_vix, macro_level
+# =====================================================
+# ================= RISK METER ========================
+# =====================================================
+
+def risk_meter(prob):
+
+    fig = go.Figure(go.Indicator(
+        mode="gauge+number",
+        value=prob * 100,
+        title={'text': "Risk Score (%)"},
+        gauge={
+            'axis': {'range': [0, 100]},
+            'bar': {'color': "darkred"},
+            'steps': [
+                {'range': [0, 40], 'color': "green"},
+                {'range': [40, 70], 'color': "yellow"},
+                {'range': [70, 100], 'color': "red"},
+            ],
+        }
+    ))
+
+    st.plotly_chart(fig, use_container_width=True)
+
+ 
 
 # =====================================================
 # ================= PREDICTION ========================
@@ -193,7 +394,8 @@ if page == "Prediction":
         score = st.number_input("Credit Score", min_value=300.0, max_value=900.0)
 
         model_choice = st.selectbox(
-            "Choose Model", ["Best Model", "Logistic Regression", "Random Forest"]
+            "Choose Model",
+            ["Best Model", "Logistic Regression", "Random Forest"]
         )
 
         threshold = st.slider("Risk Threshold", 0.0, 1.0, 0.5)
@@ -214,63 +416,63 @@ if page == "Prediction":
 
             prob = model.predict_proba(scaled)[0][1]
             prediction = 1 if prob >= threshold else 0
-            # ================= ADVANCED RISK GAUGE =================
-
-st.subheader("🎯 Advanced Risk Meter")
-
-risk_percent = prob * 100
-
-# Risk Category Logic
-if risk_percent < threshold * 100:
-    risk_label = "LOW RISK"
-    risk_color = "#2ECC71"
-elif risk_percent < 75:
-    risk_label = "MEDIUM RISK"
-    risk_color = "#F39C12"
-else:
-    risk_label = "HIGH RISK"
-    risk_color = "#E74C3C"
-
-fig = go.Figure(go.Indicator(
-    mode="gauge+number",
-    value=risk_percent,
-    number={'suffix': "%"},
-    title={'text': "Default Probability"},
-    gauge={
-        'axis': {'range': [0, 100]},
-        'bar': {'color': risk_color},
-        'steps': [
-            {'range': [0, threshold*100], 'color': '#D5F5E3'},
-            {'range': [threshold*100, 75], 'color': '#FCF3CF'},
-            {'range': [75, 100], 'color': '#FADBD8'},
-        ],
-        'threshold': {
-            'line': {'color': "black", 'width': 4},
-            'thickness': 0.75,
-            'value': threshold * 100
-        }
-    }
-))
-
-st.plotly_chart(fig, use_container_width=True)
-
-st.markdown(
-    f"<h3 style='text-align:center; color:{risk_color};'>{risk_label}</h3>",
-    unsafe_allow_html=True
-)
-
-
 
             if prediction == 1:
                 st.error(f"High Risk | Probability: {prob:.2f}")
             else:
                 st.success(f"Low Risk | Probability: {prob:.2f}")
 
+            # ================= RISK METER =================
+            st.markdown("### 🎯 Risk Meter")
+            risk_meter(prob)
+
+            # ================= SHAP =================
+            st.markdown("### 🧠 AI Decision Explanation (SHAP)")
+
+            explainer = shap.Explainer(model, X_test)
+            shap_values = explainer(scaled)
+
+            feature_names = ["Income", "Age", "Loan Amount", "Credit Score"]
+
+            # Handle different SHAP output shapes (Logistic vs RF)
+            values = shap_values.values
+
+            # Always reduce to 1D correctly
+            if values.ndim == 3:
+                # Take first sample, positive class
+                impacts = values[0, :, 1] if values.shape[2] == 2 else values[0, :, 0]
+            elif values.ndim == 2:
+                impacts = values[0]
+            else:
+                impacts = values.flatten()
+
+            impacts = np.array(impacts).reshape(-1)
+           
+
+            shap_df = pd.DataFrame({
+                "Feature": feature_names,
+                "Impact": impacts
+            }).sort_values(by="Impact", key=lambda x: abs(x), ascending=False)
+
+            st.dataframe(shap_df)
+
+  
+
+            fig_shap, ax_shap = plt.subplots()
+            ax_shap.barh(shap_df["Feature"], shap_df["Impact"])
+            ax_shap.set_title("Feature Impact on This Prediction")
+            st.pyplot(fig_shap)
+            plt.close(fig_shap)
+
+            # ================= SAVE TO DATABASE =================
             cursor.execute(
                 "INSERT INTO history VALUES (?,?,?,?,?,?,?)",
                 (income, age, loan, score, model_choice, prediction, prob),
             )
             conn.commit()
+
+            # ================= MARKET PANEL =================
+            latest_vix, macro_level = market_risk_panel()
 
 # =====================================================
 # ================= MODEL COMPARISON ==================
