@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#d7dadf">
+<title>SmartCredit AI</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232430ff' d='M2 2h13v13H2z'/%3E%3Cpath fill='%230b0d12' d='M17 2h13v13H17zM2 17h13v13H2z'/%3E%3Cpath fill='%23ff3d1f' d='M17 17h13v13H17z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-theme="light">
+<div id="word" aria-hidden="true">SmartCredit</div>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<header id="top"><a class="logo" href="#" data-top><i></i>SmartCredit AI</a><button class="pill" data-gate>Sign in</button></header>
+
+<div id="story">
+  <section class="beat" id="b0"><h1>Loan decisions<br>you can take apart.</h1><p>Scroll, or push the chain.</p></section>
+  <section class="beat right" id="b1"><h2>Every block is<br>a real loan.</h2><p id="b1t">Blue, black and silver ones were repaid. Red ones were not.</p></section>
+  <section class="beat top" id="b2"><h2>Lower score, more red.</h2><p>Each column is a credit score band. The red blocks show the share of loans that were not repaid.</p></section>
+  <div id="bands" aria-hidden="true"></div>
+  <div id="track">
+    <section class="slab"><h2>It asks for eleven facts.</h2><p>These five matter most. Longer bars mean the model gets worse without that fact.</p><div id="s1"></div></section>
+    <section class="slab"><h2>It shows its reasons.</h2><div id="s2"></div></section>
+    <section class="slab"><h2>It admits its misses.</h2><div id="s3"></div></section>
+  </div>
+  <section class="beat" id="b4"><h2>Break it<br>down.</h2><p>Accounts and saved checks stay on this computer.</p></section>
+</div>
+<div id="run" aria-hidden="true"></div>
+
+<div id="badge"><span class="hole" aria-hidden="true"></span>
+  <form id="auth" novalidate>
+    <b class="logo"><i></i>SmartCredit AI</b><h2 id="authT">Sign in</h2>
+    <label>Username<input name="u" autocomplete="username" maxlength="30" spellcheck="false"></label>
+    <label>Password<input name="p" type="password" autocomplete="current-password" maxlength="128"></label>
+    <button class="go">Sign in</button><p class="msg" role="status"></p>
+    <button type="button" class="link" id="swap">Create an account</button>
+  </form></div>
+
+<div id="app" hidden>
+  <header><b class="logo"><i></i>SmartCredit AI</b><nav aria-label="Pages"></nav><button id="flip" class="pill ghost" aria-pressed="false">Negative</button><button id="out" class="pill ghost">Sign out</button></header>
+  <main id="page" tabindex="-1"></main>
+  <footer>A student project by Raghvendra Chauhan, trained on 9,545 LendingClub loans made in the United States from 2007 to 2010. Do not use it to decide a real loan.</footer>
+</div>
+<script src="/static/scene.js"></script><script src="/static/app.js"></script>
+</body></html>

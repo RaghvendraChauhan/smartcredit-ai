@@ -1,0 +1,9 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.vscode/
+
+# Accounts and saved checks stay on this computer
+private/
+.env
